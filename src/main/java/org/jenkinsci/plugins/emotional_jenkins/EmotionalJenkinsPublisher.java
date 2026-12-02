@@ -3,7 +3,9 @@ package org.jenkinsci.plugins.emotional_jenkins;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.EnvVars;
 import hudson.Extension;
+import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
+import hudson.model.BuildListener;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.tasks.BuildStepDescriptor;
@@ -29,8 +31,19 @@ public class EmotionalJenkinsPublisher extends Notifier implements SimpleBuildSt
         return false;
     }
 
+    /** Attaches the action when a freestyle build starts, so Mr. Jenkins is shown while the build is running. */
+    @Override
+    public boolean prebuild(AbstractBuild<?, ?> build, BuildListener listener) {
+        attach(build);
+        return true;
+    }
+
     @Override
     public void perform(@NonNull Run<?, ?> run, @NonNull EnvVars env, @NonNull TaskListener listener) {
+        attach(run);
+    }
+
+    private static void attach(Run<?, ?> run) {
         if (run.getAction(EmotionalJenkinsAction.class) == null) {
             run.addAction(new EmotionalJenkinsAction());
         }

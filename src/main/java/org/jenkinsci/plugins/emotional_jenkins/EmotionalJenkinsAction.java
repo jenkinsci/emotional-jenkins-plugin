@@ -6,8 +6,9 @@ import hudson.model.Run;
 import jenkins.model.RunAction2;
 
 /**
- * Attached to a build by {@link EmotionalJenkinsPublisher}. The mood is computed from the build result when the page
- * is rendered, so a Pipeline step called from {@code post { always { ... } }} still reflects the final result.
+ * Attached to a build by {@link EmotionalJenkinsPublisher}. The mood is computed from the build when the page is
+ * rendered: Mr. Jenkins is nervous while the build is running, and reacts to the result once it has finished. So a
+ * Pipeline step called from {@code post { always { ... } }} still reflects the final result.
  */
 public final class EmotionalJenkinsAction implements RunAction2 {
 
@@ -52,17 +53,25 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         return result;
     }
 
-    /** @return the image Mr. Jenkins should show for the current result. */
+    /** @return the image Mr. Jenkins should show for the current state of the build. */
     public String getImageFileName() {
-        return Mood.of(getResult()).imageFileName;
+        return currentMood().imageFileName;
     }
 
-    /** @return {@code happy}, {@code worried}, {@code angry} or {@code disappointed}. */
+    /** @return {@code nervous}, {@code happy}, {@code worried}, {@code angry} or {@code disappointed}. */
     public String getMood() {
-        return Mood.of(getResult()).name().toLowerCase(java.util.Locale.ROOT);
+        return currentMood().name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private Mood currentMood() {
+        if (run != null && run.isBuilding()) {
+            return Mood.NERVOUS;
+        }
+        return Mood.of(getResult());
     }
 
     enum Mood {
+        NERVOUS("nervous-jenkins.png"),
         HAPPY("happy-jenkins.png"),
         WORRIED("worried-jenkins.png"),
         ANGRY("angry-jenkins.png"),
