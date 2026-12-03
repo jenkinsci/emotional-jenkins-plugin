@@ -10,7 +10,8 @@ import java.util.Collections;
 import jenkins.model.TransientActionFactory;
 
 /**
- * Shows Mr. Jenkins on the job page, using the mood of the last completed build that ran the Emotional Jenkins step.
+ * Shows Mr. Jenkins on the job page. While the latest build is running and already has the Emotional Jenkins action,
+ * he shows its (nervous) mood; otherwise he shows the mood of the last completed build that ran the step.
  */
 public final class EmotionalJenkinsProjectAction implements Action {
 
@@ -55,11 +56,15 @@ public final class EmotionalJenkinsProjectAction implements Action {
         @NonNull
         @Override
         public Collection<? extends Action> createFor(@NonNull Job target) {
-            Run<?, ?> last = target.getLastCompletedBuild();
-            if (last == null) {
-                return Collections.emptySet();
+            Run<?, ?> last = target.getLastBuild();
+            EmotionalJenkinsAction action = null;
+            if (last != null && last.isBuilding()) {
+                action = last.getAction(EmotionalJenkinsAction.class);
             }
-            EmotionalJenkinsAction action = last.getAction(EmotionalJenkinsAction.class);
+            if (action == null) {
+                Run<?, ?> completed = target.getLastCompletedBuild();
+                action = completed == null ? null : completed.getAction(EmotionalJenkinsAction.class);
+            }
             if (action == null) {
                 return Collections.emptySet();
             }

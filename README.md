@@ -14,9 +14,11 @@
 Mr. Jenkins has feelings too.
 
 This plugin lets him show them: after every build, Mr. Jenkins appears in the side panel and reacts to the result.
-He is happy when the build succeeds, worried when it is unstable, angry when it fails, and disappointed when it is aborted.
+He is nervous while the build is running, happy when it succeeds, worried when it is unstable, angry when it fails,
+and disappointed when it is aborted.
 
 <p>
+  <img src="src/main/webapp/images/nervous-jenkins.png" width="120" alt="Nervous Mr. Jenkins">
   <img src="src/main/webapp/images/happy-jenkins.png" width="120" alt="Happy Mr. Jenkins">
   <img src="src/main/webapp/images/worried-jenkins.png" width="120" alt="Worried Mr. Jenkins">
   <img src="src/main/webapp/images/angry-jenkins.png" width="120" alt="Angry Mr. Jenkins">
@@ -54,6 +56,7 @@ or download the [latest .hpi](https://updates.jenkins.io/latest/emotional-jenkin
 1. Open the job's configuration page.
 2. In **Post-build Actions**, click **Add post-build action** and select **Emotional Jenkins**.
 3. Save, then run a build. Mr. Jenkins appears in the side panel of the build page and the job page.
+   He is nervous while the build is running; reload the page after it finishes to see his reaction to the result.
 
 ![The Emotional Jenkins post-build action](docs/images/freestyle-post-build-action.png)
 
@@ -104,7 +107,8 @@ Good to know:
 - Mr. Jenkins shows the **final** result of the build, even though the step runs before the build has finished.
   A build that fails after the step was called still makes him angry.
 - The step does not need an agent or a workspace, so it also works with `agent none`.
-- On the job page, Mr. Jenkins shows the mood of the last completed build that used the plugin.
+- On the job page, Mr. Jenkins shows the mood of the last completed build that used the plugin, or is nervous while
+  a build that already ran the step is still running.
 
 ### Job DSL and Configuration as Code
 
@@ -136,6 +140,7 @@ For Pipeline jobs created this way, call the `emotionalJenkins()` step in the Je
 
 | Build result        | Mood         | Mr. Jenkins |
 |---------------------|--------------|-------------|
+| Still running       | Nervous      | <img src="src/main/webapp/images/nervous-jenkins.png" width="80" alt="Nervous Mr. Jenkins"> |
 | Success             | Happy        | <img src="src/main/webapp/images/happy-jenkins.png" width="80" alt="Happy Mr. Jenkins"> |
 | Unstable            | Worried      | <img src="src/main/webapp/images/worried-jenkins.png" width="80" alt="Worried Mr. Jenkins"> |
 | Failure             | Angry        | <img src="src/main/webapp/images/angry-jenkins.png" width="80" alt="Angry Mr. Jenkins"> |
