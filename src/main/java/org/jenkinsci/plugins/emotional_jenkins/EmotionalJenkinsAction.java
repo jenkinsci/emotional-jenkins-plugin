@@ -7,8 +7,8 @@ import jenkins.model.RunAction2;
 
 /**
  * Attached to a build by {@link EmotionalJenkinsPublisher}. The mood is computed from the build when the page is
- * rendered: Mr. Jenkins is nervous while the build is running, and reacts to the result once it has finished. So a
- * Pipeline step called from {@code post { always { ... } }} still reflects the final result.
+ * rendered: Mr. Jenkins is nervous while the build is running, and reacts to the result and recent build history
+ * once it has finished. So a Pipeline step called from {@code post { always { ... } }} still reflects the final result.
  */
 public final class EmotionalJenkinsAction implements RunAction2 {
 
@@ -58,7 +58,10 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         return currentMood().imageFileName;
     }
 
-    /** @return {@code nervous}, {@code happy}, {@code worried}, {@code angry} or {@code disappointed}. */
+    /**
+     * @return {@code nervous}, {@code happy}, {@code relieved}, {@code worried},
+     *         {@code angry}, {@code furious} or {@code disappointed}.
+     */
     public String getMood() {
         return currentMood().name().toLowerCase(java.util.Locale.ROOT);
     }
@@ -67,14 +70,37 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         if (run != null && run.isBuilding()) {
             return Mood.NERVOUS;
         }
-        return Mood.of(getResult());
+        Result current = getResult();
+        if (Result.SUCCESS.equals(current) && previousBuildsFailed(1)) {
+            return Mood.RELIEVED;
+        }
+        if (Result.FAILURE.equals(current) && previousBuildsFailed(2)) {
+            return Mood.FURIOUS;
+        }
+        return Mood.of(current);
+    }
+
+    private boolean previousBuildsFailed(int count) {
+        if (run == null) {
+            return false;
+        }
+        Run<?, ?> previous = run;
+        for (int i = 0; i < count; i++) {
+            previous = previous.getPreviousCompletedBuild();
+            if (previous == null || !Result.FAILURE.equals(previous.getResult())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     enum Mood {
         NERVOUS("nervous-jenkins.png"),
         HAPPY("happy-jenkins.png"),
+        RELIEVED("relieved-jenkins.png"),
         WORRIED("worried-jenkins.png"),
         ANGRY("angry-jenkins.png"),
+        FURIOUS("furious-jenkins.png"),
         DISAPPOINTED("disappointed-jenkins.png");
 
         final String imageFileName;

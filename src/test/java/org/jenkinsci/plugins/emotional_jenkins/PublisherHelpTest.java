@@ -26,8 +26,9 @@ class PublisherHelpTest {
             Page page = wc.goTo("descriptor/" + descriptor.getId() + "/help", null);
             assertTrue(page.getWebResponse().getStatusCode() == 200, "the post-build action has no help");
             String help = page.getWebResponse().getContentAsString();
-            for (String expected :
-                    new String[] {"nervous", "happy", "worried", "angry", "disappointed", "emotionalJenkins()"}) {
+            for (String expected : new String[] {
+                "nervous", "happy", "relieved", "worried", "angry", "furious", "disappointed", "emotionalJenkins()"
+            }) {
                 assertTrue(help.contains(expected), "the help should mention " + expected);
             }
         }

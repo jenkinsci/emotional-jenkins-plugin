@@ -2,14 +2,16 @@
   <p>
     Mr. Jenkins reacts to the build result. He appears in the side panel of the build page and of the job page (where
     he shows the mood of the last completed build that used this action). In a freestyle job he is nervous while the
-    build is running.
+    build is running. Only completed builds of the same job count toward a streak.
   </p>
   <table>
     <tr><th>Build result</th><th>Mood</th></tr>
     <tr><td>Still running</td><td>nervous</td></tr>
-    <tr><td>Success</td><td>happy</td></tr>
+    <tr><td>Success immediately after a failure</td><td>relieved</td></tr>
+    <tr><td>Other successes</td><td>happy</td></tr>
     <tr><td>Unstable</td><td>worried</td></tr>
-    <tr><td>Failure</td><td>angry</td></tr>
+    <tr><td>First or second consecutive failure</td><td>angry</td></tr>
+    <tr><td>Third or later consecutive failure</td><td>furious</td></tr>
     <tr><td>Aborted or not built</td><td>disappointed</td></tr>
   </table>
   <p>
