@@ -59,7 +59,7 @@ or download the [latest .hpi](https://updates.jenkins.io/latest/emotional-jenkin
 1. Open the job's configuration page.
 2. In **Post-build Actions**, click **Add post-build action** and select **Emotional Jenkins**.
 3. Save, then run a build. Mr. Jenkins appears in the side panel of the build page and the job page.
-   He is nervous while the build is running; reload the page after it finishes to see his reaction to the result.
+   He is nervous while the build is running and reacts automatically when it finishes.
 
 ![The Emotional Jenkins post-build action](docs/images/freestyle-post-build-action.png)
 

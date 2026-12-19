@@ -13,6 +13,7 @@ import hudson.model.Result;
 import hudson.model.queue.QueueTaskFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.htmlunit.html.HtmlImage;
 import org.htmlunit.html.HtmlPage;
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
@@ -61,7 +62,8 @@ class NervousMoodTest {
 
         QueueTaskFuture<FreeStyleBuild> future = p.scheduleBuild2(0);
         FreeStyleBuild build;
-        try {
+        try (JenkinsRule.WebClient buildClient = j.createWebClient();
+                JenkinsRule.WebClient jobClient = j.createWebClient()) {
             build = future.waitForStart();
             assertTrue(blocker.entered.await(60, TimeUnit.SECONDS), "the build did not reach its build step");
 
@@ -69,17 +71,24 @@ class NervousMoodTest {
             assertNotNull(action, "the action is attached when the build starts");
             assertEquals("nervous", action.getMood());
             assertEquals("nervous-jenkins.png", action.getImageFileName());
-            try (JenkinsRule.WebClient wc = j.createWebClient()) {
-                wc.getOptions().setThrowExceptionOnFailingStatusCode(false);
-                assertMarker(wc.getPage(build), "nervous");
-                assertMarker(wc.getPage(p), "nervous");
-            }
+            buildClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
+            jobClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
+            HtmlPage buildPage = buildClient.getPage(build);
+            HtmlPage jobPage = jobClient.getPage(p);
+            assertMarker(buildPage, "nervous");
+            assertMarker(jobPage, "nervous");
+            assertImage(buildPage, "nervous");
+            assertImage(jobPage, "nervous");
+
+            blocker.release.countDown();
+            j.assertBuildStatus(expected, future.get(60, TimeUnit.SECONDS));
+            assertEquals(finalMood, action.getMood());
+            assertImage(buildPage, finalMood);
+            assertImage(jobPage, finalMood);
         } finally {
             blocker.release.countDown();
         }
 
-        j.assertBuildStatus(expected, future.get(60, TimeUnit.SECONDS));
-        assertEquals(finalMood, build.getAction(EmotionalJenkinsAction.class).getMood());
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
             wc.getOptions().setThrowExceptionOnFailingStatusCode(false);
             assertMarker(wc.getPage(build), finalMood);
@@ -96,6 +105,18 @@ class NervousMoodTest {
             Thread.sleep(100);
         }
         throw new AssertionError("the emotionalJenkins() step did not run");
+    }
+
+    private static void assertImage(HtmlPage page, String mood) {
+        HtmlImage image = page.querySelector(".emotional-jenkins-figure");
+        assertNotNull(image, "mood image missing on " + page.getUrl());
+        String alt = "Mr. Jenkins is " + mood;
+        for (int i = 0; i < 20 && !alt.equals(image.getAltAttribute()); i++) {
+            page.getWebClient().waitForBackgroundJavaScript(500);
+        }
+        assertEquals(alt, image.getAltAttribute());
+        assertEquals(alt, image.getAttribute("title"));
+        assertTrue(image.getSrcAttribute().endsWith("/images/" + mood + "-jenkins.png"));
     }
 
     private static void assertMarker(HtmlPage page, String mood) {

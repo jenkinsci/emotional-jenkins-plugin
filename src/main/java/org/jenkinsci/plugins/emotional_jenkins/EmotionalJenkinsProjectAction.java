@@ -29,6 +29,10 @@ public final class EmotionalJenkinsProjectAction implements Action {
         return buildAction.getImageFileName();
     }
 
+    public String getMoodUrl() {
+        return buildAction.getMoodUrl();
+    }
+
     @Override
     public String getIconFileName() {
         return null;

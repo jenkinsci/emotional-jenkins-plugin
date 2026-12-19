@@ -1,9 +1,15 @@
 package org.jenkinsci.plugins.emotional_jenkins;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import hudson.model.Item;
 import hudson.model.Result;
 import hudson.model.Run;
+import hudson.util.HttpResponses;
+import java.util.Map;
 import jenkins.model.RunAction2;
+import org.kohsuke.stapler.HttpResponse;
+import org.kohsuke.stapler.StaplerResponse2;
+import org.kohsuke.stapler.verb.GET;
 
 /**
  * Attached to a build by {@link EmotionalJenkinsPublisher}. The mood is computed from the build when the page is
@@ -42,7 +48,22 @@ public final class EmotionalJenkinsAction implements RunAction2 {
 
     @Override
     public String getUrlName() {
-        return null;
+        return "emotional-jenkins";
+    }
+
+    public String getMoodUrl() {
+        return run == null ? null : run.getParent().getUrl() + run.getNumber() + '/' + getUrlName() + "/mood";
+    }
+
+    @GET
+    public HttpResponse doMood(StaplerResponse2 response) {
+        if (run == null) {
+            return HttpResponses.notFound();
+        }
+        run.checkPermission(Item.READ);
+        response.setHeader("Cache-Control", "no-store");
+        Mood mood = currentMood();
+        return HttpResponses.okJSON(Map.of("mood", mood.id(), "imageFileName", mood.imageFileName));
     }
 
     /** @return the build result, or {@code null} while the build is still running without a result. */
@@ -63,7 +84,7 @@ public final class EmotionalJenkinsAction implements RunAction2 {
      *         {@code angry}, {@code furious} or {@code disappointed}.
      */
     public String getMood() {
-        return currentMood().name().toLowerCase(java.util.Locale.ROOT);
+        return currentMood().id();
     }
 
     private Mood currentMood() {
@@ -107,6 +128,10 @@ public final class EmotionalJenkinsAction implements RunAction2 {
 
         Mood(String imageFileName) {
             this.imageFileName = imageFileName;
+        }
+
+        String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
         }
 
         static Mood of(Result result) {
