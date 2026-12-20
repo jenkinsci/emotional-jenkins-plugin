@@ -20,7 +20,7 @@ public final class EmotionalJenkinsMoodColumn extends ListViewColumn {
     public static final class DescriptorImpl extends ListViewColumnDescriptor {
         @Override
         public String getDisplayName() {
-            return "Mr. Jenkins mood";
+            return Messages.EmotionalJenkinsMoodColumn_DisplayName();
         }
 
         @Override
