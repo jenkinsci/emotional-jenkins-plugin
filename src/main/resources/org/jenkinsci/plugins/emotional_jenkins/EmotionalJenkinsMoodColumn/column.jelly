@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+  <j:set var="moodAction" value="${it.findMood(job)}"/>
+  <td>
+    <j:if test="${moodAction != null}">
+      <img src="${rootURL}/plugin/emotional-jenkins-plugin/images/${moodAction.imageFileName}" width="24" alt="Mr. Jenkins is ${moodAction.mood}"/>
+    </j:if>
+  </td>
+</j:jelly>
