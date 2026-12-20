@@ -64,19 +64,27 @@ public final class EmotionalJenkinsProjectAction implements Action {
         @NonNull
         @Override
         public Collection<? extends Action> createFor(@NonNull Job target) {
-            Run<?, ?> last = target.getLastBuild();
-            EmotionalJenkinsAction action = null;
-            if (last != null && last.isBuilding()) {
-                action = last.getAction(EmotionalJenkinsAction.class);
-            }
-            if (action == null) {
-                Run<?, ?> completed = target.getLastCompletedBuild();
-                action = completed == null ? null : completed.getAction(EmotionalJenkinsAction.class);
-            }
+            EmotionalJenkinsAction action = findBuildAction(target, false);
             if (action == null) {
                 return Collections.emptySet();
             }
             return Collections.singleton(new EmotionalJenkinsProjectAction(action));
+        }
+
+        static EmotionalJenkinsAction findBuildAction(Job<?, ?> job, boolean searchHistory) {
+            for (Run<?, ?> build = job.getLastBuild(); build != null; build = build.getPreviousBuild()) {
+                EmotionalJenkinsAction action = build.getAction(EmotionalJenkinsAction.class);
+                if (action != null) {
+                    return action;
+                }
+                if (!searchHistory) {
+                    Run<?, ?> completed = job.getLastCompletedBuild();
+                    return completed == null || completed == build
+                            ? null
+                            : completed.getAction(EmotionalJenkinsAction.class);
+                }
+            }
+            return null;
         }
     }
 }
