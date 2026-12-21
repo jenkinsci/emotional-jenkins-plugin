@@ -3,7 +3,7 @@
   <j:set var="moodAction" value="${it.findMood(job)}"/>
   <td>
     <j:if test="${moodAction != null}">
-      <img src="${rootURL}/plugin/emotional-jenkins-plugin/images/${moodAction.imageFileName}" width="24" alt="Mr. Jenkins is ${moodAction.mood}"/>
+      <img src="${rootURL}/plugin/emotional-jenkins-plugin/images/${moodAction.imageFileName}" width="24" alt="${moodAction.altText}" title="${moodAction.altText}"/>
     </j:if>
   </td>
 </j:jelly>

@@ -40,14 +40,44 @@ class EmotionalJenkinsMoodColumnTest {
 
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
             HtmlPage page = wc.getPage(view);
-            HtmlImage image = page.querySelector("#projectstatus img[alt='Mr. Jenkins is angry']");
+            HtmlImage image = page.querySelector("#projectstatus img[alt='Mr. Jenkins is angry (build failed)']");
             assertNotNull(image);
+            assertEquals(image.getAltAttribute(), image.getAttribute("title"));
             assertTrue(image.getSrcAttribute().endsWith("/plugin/emotional-jenkins-plugin/images/angry-jenkins.png"));
             assertEquals(
                     1,
                     page.querySelectorAll("#projectstatus img[alt^='Mr. Jenkins is ']")
                             .size());
             assertNull(wc.getPage(pipeline).querySelector(".emotional-jenkins"));
+        }
+    }
+
+    @Test
+    void onlySearchesTheTwentyMostRecentBuilds(JenkinsRule j) throws Exception {
+        FreeStyleProject job = j.createFreeStyleProject("old-mood");
+        job.getPublishersList().add(new EmotionalJenkinsPublisher());
+        j.buildAndAssertSuccess(job);
+        job.getPublishersList().clear();
+        for (int i = 0; i < 19; i++) {
+            j.buildAndAssertSuccess(job);
+        }
+
+        ListView view = new ListView("moods");
+        j.jenkins.addView(view);
+        view.add(job);
+        EmotionalJenkinsMoodColumn column = new EmotionalJenkinsMoodColumn();
+        view.getColumns().add(column);
+
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            assertNotNull(wc.<HtmlPage>getPage(view)
+                    .querySelector("#projectstatus img[alt='Mr. Jenkins is happy (build successful)']"));
+            j.buildAndAssertSuccess(job);
+            job._getRuns().purgeCache();
+            assertFalse(job._getRuns().getLoadedBuilds().containsKey(1));
+            assertNull(column.findMood(job));
+            assertFalse(job._getRuns().getLoadedBuilds().containsKey(1));
+            assertNull(wc.<HtmlPage>getPage(view)
+                    .querySelector("#projectstatus img[alt='Mr. Jenkins is happy (build successful)']"));
         }
     }
 }
