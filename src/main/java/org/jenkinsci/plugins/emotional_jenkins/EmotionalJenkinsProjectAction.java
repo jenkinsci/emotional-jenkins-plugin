@@ -56,6 +56,8 @@ public final class EmotionalJenkinsProjectAction implements Action {
     @SuppressWarnings("rawtypes")
     public static final class Factory extends TransientActionFactory<Job> {
 
+        private static final int MOOD_HISTORY_LIMIT = 20;
+
         @Override
         public Class<Job> type() {
             return Job.class;
@@ -72,16 +74,28 @@ public final class EmotionalJenkinsProjectAction implements Action {
         }
 
         static EmotionalJenkinsAction findBuildAction(Job<?, ?> job, boolean searchHistory) {
+            if (!searchHistory) {
+                Run<?, ?> last = job.getLastBuild();
+                EmotionalJenkinsAction action = null;
+                if (last != null && last.isBuilding()) {
+                    action = last.getAction(EmotionalJenkinsAction.class);
+                }
+                if (action == null) {
+                    Run<?, ?> completed = job.getLastCompletedBuild();
+                    action = completed == null ? null : completed.getAction(EmotionalJenkinsAction.class);
+                }
+                return action;
+            }
+
+            int remaining = MOOD_HISTORY_LIMIT;
             for (Run<?, ?> build = job.getLastBuild(); build != null; build = build.getPreviousBuild()) {
                 EmotionalJenkinsAction action = build.getAction(EmotionalJenkinsAction.class);
                 if (action != null) {
                     return action;
                 }
-                if (!searchHistory) {
-                    Run<?, ?> completed = job.getLastCompletedBuild();
-                    return completed == null || completed == build
-                            ? null
-                            : completed.getAction(EmotionalJenkinsAction.class);
+
+                if (--remaining == 0) {
+                    break;
                 }
             }
             return null;
