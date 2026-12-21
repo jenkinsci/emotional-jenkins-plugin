@@ -63,7 +63,8 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         run.checkPermission(Item.READ);
         response.setHeader("Cache-Control", "no-store");
         Mood mood = currentMood();
-        return HttpResponses.okJSON(Map.of("mood", mood.id(), "imageFileName", mood.imageFileName));
+        return HttpResponses.okJSON(
+                Map.of("mood", mood.id(), "imageFileName", mood.imageFileName, "altText", mood.altText()));
     }
 
     /** @return the build result, or {@code null} while the build is still running without a result. */
@@ -85,6 +86,10 @@ public final class EmotionalJenkinsAction implements RunAction2 {
      */
     public String getMood() {
         return currentMood().id();
+    }
+
+    public String getAltText() {
+        return currentMood().altText();
     }
 
     private Mood currentMood() {
@@ -132,6 +137,18 @@ public final class EmotionalJenkinsAction implements RunAction2 {
 
         String id() {
             return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        String altText() {
+            return switch (this) {
+                case NERVOUS -> Messages.Mood_Nervous();
+                case HAPPY -> Messages.Mood_Happy();
+                case RELIEVED -> Messages.Mood_Relieved();
+                case WORRIED -> Messages.Mood_Worried();
+                case ANGRY -> Messages.Mood_Angry();
+                case FURIOUS -> Messages.Mood_Furious();
+                case DISAPPOINTED -> Messages.Mood_Disappointed();
+            };
         }
 
         static Mood of(Result result) {

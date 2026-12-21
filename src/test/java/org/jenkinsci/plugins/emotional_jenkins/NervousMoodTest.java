@@ -122,6 +122,9 @@ class NervousMoodTest {
     private static void assertMarker(HtmlPage page, String mood) {
         var marker = page.querySelector(".emotional-jenkins");
         assertNotNull(marker, "mood marker missing on " + page.getUrl());
+        assertEquals(
+                "Mr. Jenkins is " + mood,
+                marker.getAttributes().getNamedItem("data-alt-text").getNodeValue());
         assertEquals(mood, marker.getAttributes().getNamedItem("data-mood").getNodeValue());
         assertTrue(marker.getAttributes()
                 .getNamedItem("data-image")
