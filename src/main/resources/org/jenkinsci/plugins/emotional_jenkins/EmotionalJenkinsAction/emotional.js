@@ -7,9 +7,9 @@
     }
     var img = document.createElement("img");
     img.className = "emotional-jenkins-figure";
-    function showMood(mood, image) {
+    function showMood(altText, image) {
       img.src = image;
-      img.alt = "Mr. Jenkins is " + mood;
+      img.alt = altText;
       img.title = img.alt;
     }
 
@@ -25,13 +25,13 @@
         if (mood.mood === "nervous") {
           setTimeout(pollMood, 3000);
         } else {
-          showMood(mood.mood, new URL(mood.imageFileName, img.src).href);
+          showMood(mood.altText, new URL(mood.imageFileName, img.src).href);
         }
       };
       request.send();
     }
 
-    showMood(marker.dataset.mood, marker.dataset.image);
+    showMood(marker.dataset.altText, marker.dataset.image);
     panel.appendChild(img);
     if (marker.dataset.mood === "nervous") {
       setTimeout(pollMood, 3000);

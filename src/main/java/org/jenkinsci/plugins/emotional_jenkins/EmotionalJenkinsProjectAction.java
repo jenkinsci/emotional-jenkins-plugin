@@ -25,6 +25,10 @@ public final class EmotionalJenkinsProjectAction implements Action {
         return buildAction.getMood();
     }
 
+    public String getAltText() {
+        return buildAction.getAltText();
+    }
+
     public String getImageFileName() {
         return buildAction.getImageFileName();
     }

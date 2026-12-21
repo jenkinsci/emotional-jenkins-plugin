@@ -61,7 +61,7 @@ public class EmotionalJenkinsPublisher extends Notifier implements SimpleBuildSt
         @NonNull
         @Override
         public String getDisplayName() {
-            return "Emotional Jenkins";
+            return Messages.EmotionalJenkinsPublisher_DisplayName();
         }
 
         @Override
