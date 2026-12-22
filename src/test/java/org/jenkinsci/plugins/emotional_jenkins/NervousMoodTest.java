@@ -120,7 +120,7 @@ class NervousMoodTest {
         };
     }
 
-    private static void assertImage(HtmlPage page, String mood) {
+    static void assertImage(HtmlPage page, String mood) {
         HtmlImage image = page.querySelector(".emotional-jenkins-figure");
         assertNotNull(image, "mood image missing on " + page.getUrl());
         String alt = expectedAlt(mood);
@@ -132,7 +132,7 @@ class NervousMoodTest {
         assertTrue(image.getSrcAttribute().endsWith("/images/" + mood + "-jenkins.png"));
     }
 
-    private static void assertMarker(HtmlPage page, String mood) {
+    static void assertMarker(HtmlPage page, String mood) {
         var marker = page.querySelector(".emotional-jenkins");
         assertNotNull(marker, "mood marker missing on " + page.getUrl());
         assertEquals(
