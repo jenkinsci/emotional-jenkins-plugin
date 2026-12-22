@@ -51,6 +51,11 @@ class NervousMoodTest {
         j.waitForCompletion(run);
         j.assertBuildStatus(Result.ABORTED, run);
         assertEquals("disappointed", action.getMood());
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(run);
+            assertMarker(page, "disappointed");
+            assertImage(page, "disappointed");
+        }
     }
 
     private static void assertNervousWhileRunningThen(JenkinsRule j, boolean fail, Result expected, String finalMood)
