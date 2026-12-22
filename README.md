@@ -34,6 +34,7 @@ It works with Freestyle jobs and with Declarative and Scripted Pipelines.
 
 - [Download & Installation](#download--installation)
 - [Usage](#usage)
+  - [Show Mr. Jenkins on every build](#show-mr-jenkins-on-every-build)
   - [Freestyle jobs](#freestyle-jobs)
   - [Pipeline jobs](#pipeline-jobs)
   - [Job DSL and Configuration as Code](#job-dsl-and-configuration-as-code)
@@ -53,6 +54,20 @@ Install the plugin from the Jenkins Plugin Manager (_Manage Jenkins > Plugins > 
 or download the [latest .hpi](https://updates.jenkins.io/latest/emotional-jenkins-plugin.hpi) and upload it via _Manage Jenkins > Plugins > Advanced settings_.
 
 ## Usage
+
+### Show Mr. Jenkins on every build
+
+In **Manage Jenkins > System > Emotional Jenkins**, select **Show Mr. Jenkins on every build**.
+This is off by default. It applies when a build starts. Existing job settings and the
+Pipeline step still work and do not add a second image.
+
+With Jenkins Configuration as Code:
+
+```yaml
+unclassified:
+  emotionalJenkins:
+    enabled: true
+```
 
 ### Freestyle jobs
 

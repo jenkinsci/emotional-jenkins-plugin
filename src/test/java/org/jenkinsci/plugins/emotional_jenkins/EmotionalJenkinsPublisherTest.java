@@ -123,4 +123,51 @@ class EmotionalJenkinsPublisherTest {
         p.getPublishersList().add(new EmotionalJenkinsPublisher());
         return j.buildAndAssertStatus(expected, p);
     }
+
+    @Test
+    void globalOptionIsOptInAndNeverDuplicatesThePublisher(JenkinsRule j) throws Exception {
+        var job = j.createFreeStyleProject();
+        var config = jenkins.model.GlobalConfiguration.all().get(EmotionalJenkinsConfiguration.class);
+        assertEquals(
+                0,
+                j.buildAndAssertSuccess(job)
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
+        var yaml = j.jenkins.getRootDir().toPath().resolve("settings.yaml");
+        java.nio.file.Files.writeString(yaml, "unclassified:\n  emotionalJenkins:\n    enabled: true\n");
+        io.jenkins.plugins.casc.ConfigurationAsCode.get().configure(yaml.toString());
+        assertTrue(config.isEnabled());
+        j.configRoundtrip();
+        assertTrue(config.isEnabled());
+        assertEquals(
+                1,
+                j.buildAndAssertSuccess(job)
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
+        job.getPublishersList().add(new EmotionalJenkinsPublisher());
+        assertEquals(
+                1,
+                j.buildAndAssertSuccess(job)
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
+    }
+
+    @Test
+    void globalOptionWorksWithAndWithoutPipelineStep(JenkinsRule j) throws Exception {
+        var config = jenkins.model.GlobalConfiguration.all().get(EmotionalJenkinsConfiguration.class);
+        config.setEnabled(true);
+        WorkflowJob job = j.createProject(WorkflowJob.class, "global");
+        job.setDefinition(new CpsFlowDefinition("echo 'hello'", true));
+        assertEquals(
+                1,
+                j.buildAndAssertSuccess(job)
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
+        job.setDefinition(new CpsFlowDefinition("emotionalJenkins()", true));
+        assertEquals(
+                1,
+                j.buildAndAssertSuccess(job)
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
+    }
 }
