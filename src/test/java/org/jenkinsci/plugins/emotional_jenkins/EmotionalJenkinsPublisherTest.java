@@ -150,6 +150,14 @@ class EmotionalJenkinsPublisherTest {
                 j.buildAndAssertSuccess(job)
                         .getActions(EmotionalJenkinsAction.class)
                         .size());
+
+        config.setEnabled(false);
+        j.configRoundtrip();
+        assertEquals(
+                0,
+                j.buildAndAssertSuccess(j.createFreeStyleProject())
+                        .getActions(EmotionalJenkinsAction.class)
+                        .size());
     }
 
     @Test
