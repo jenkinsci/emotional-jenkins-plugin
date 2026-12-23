@@ -46,5 +46,12 @@ class StreakMoodTest {
         EmotionalJenkinsAction action = run.getAction(EmotionalJenkinsAction.class);
         assertEquals(mood, action.getMood());
         assertEquals(mood + "-jenkins.png", action.getImageFileName());
+        if (mood.equals("furious") || mood.equals("relieved") || mood.equals("worried")) {
+            try (JenkinsRule.WebClient wc = j.createWebClient()) {
+                org.htmlunit.html.HtmlPage page = wc.getPage(run);
+                NervousMoodTest.assertMarker(page, mood);
+                NervousMoodTest.assertImage(page, mood);
+            }
+        }
     }
 }

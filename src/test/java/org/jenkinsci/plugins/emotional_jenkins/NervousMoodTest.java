@@ -51,6 +51,11 @@ class NervousMoodTest {
         j.waitForCompletion(run);
         j.assertBuildStatus(Result.ABORTED, run);
         assertEquals("disappointed", action.getMood());
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(run);
+            assertMarker(page, "disappointed");
+            assertImage(page, "disappointed");
+        }
     }
 
     private static void assertNervousWhileRunningThen(JenkinsRule j, boolean fail, Result expected, String finalMood)
@@ -107,10 +112,23 @@ class NervousMoodTest {
         throw new AssertionError("the emotionalJenkins() step did not run");
     }
 
-    private static void assertImage(HtmlPage page, String mood) {
+    private static String expectedAlt(String mood) {
+        return switch (mood) {
+            case "nervous" -> "Mr. Jenkins is nervous (build in progress)";
+            case "happy" -> "Mr. Jenkins is happy (build successful)";
+            case "relieved" -> "Mr. Jenkins is relieved (build recovered after a failure)";
+            case "worried" -> "Mr. Jenkins is worried (unstable build)";
+            case "angry" -> "Mr. Jenkins is angry (build failed)";
+            case "furious" -> "Mr. Jenkins is furious (at least three consecutive failures)";
+            case "disappointed" -> "Mr. Jenkins is disappointed (build aborted or not built)";
+            default -> throw new IllegalArgumentException(mood);
+        };
+    }
+
+    static void assertImage(HtmlPage page, String mood) {
         HtmlImage image = page.querySelector(".emotional-jenkins-figure");
         assertNotNull(image, "mood image missing on " + page.getUrl());
-        String alt = "Mr. Jenkins is " + mood;
+        String alt = expectedAlt(mood);
         for (int i = 0; i < 20 && !alt.equals(image.getAltAttribute()); i++) {
             page.getWebClient().waitForBackgroundJavaScript(500);
         }
@@ -119,11 +137,11 @@ class NervousMoodTest {
         assertTrue(image.getSrcAttribute().endsWith("/images/" + mood + "-jenkins.png"));
     }
 
-    private static void assertMarker(HtmlPage page, String mood) {
+    static void assertMarker(HtmlPage page, String mood) {
         var marker = page.querySelector(".emotional-jenkins");
         assertNotNull(marker, "mood marker missing on " + page.getUrl());
         assertEquals(
-                "Mr. Jenkins is " + mood,
+                expectedAlt(mood),
                 marker.getAttributes().getNamedItem("data-alt-text").getNodeValue());
         assertEquals(mood, marker.getAttributes().getNamedItem("data-mood").getNodeValue());
         assertTrue(marker.getAttributes()
