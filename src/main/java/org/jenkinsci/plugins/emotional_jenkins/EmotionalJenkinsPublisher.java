@@ -43,7 +43,7 @@ public class EmotionalJenkinsPublisher extends Notifier implements SimpleBuildSt
         attach(run);
     }
 
-    private static void attach(Run<?, ?> run) {
+    static void attach(Run<?, ?> run) {
         if (run.getAction(EmotionalJenkinsAction.class) == null) {
             run.addAction(new EmotionalJenkinsAction());
         }
