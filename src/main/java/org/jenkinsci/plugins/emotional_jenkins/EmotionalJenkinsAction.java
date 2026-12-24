@@ -92,7 +92,7 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         return currentMood().altText();
     }
 
-    private Mood currentMood() {
+    Mood currentMood() {
         if (run != null && run.isBuilding()) {
             return Mood.NERVOUS;
         }
