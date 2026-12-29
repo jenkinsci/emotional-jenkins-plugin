@@ -1,5 +1,20 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
-  <span class="emotional-jenkins" data-mood="${it.mood}" data-alt-text="${it.altText}" data-image="${rootURL}/plugin/emotional-jenkins-plugin/images/${it.imageFileName}" data-mood-url="${rootURL}/${it.moodUrl}" hidden="hidden"/>
-  <st:adjunct includes="org.jenkinsci.plugins.emotional_jenkins.EmotionalJenkinsAction.emotional"/>
+  <j:if test="${it.hasMood()}">
+    <span class="emotional-jenkins" data-mood="${it.mood}" data-alt-text="${it.altText}" data-image="${rootURL}/plugin/emotional-jenkins-plugin/images/${it.imageFileName}" data-mood-url="${rootURL}/${it.moodUrl}" hidden="hidden"/>
+  </j:if>
+  <j:set var="history" value="${it.moodHistory}"/>
+  <j:if test="${!history.isEmpty()}">
+    <div class="emotional-jenkins-history" hidden="hidden">
+      <j:forEach var="mood" items="${history}">
+        <a href="${rootURL}/${mood.buildUrl}">
+          <img src="${rootURL}/plugin/emotional-jenkins-plugin/images/${mood.imageFileName}" width="40" alt="${mood.historyAltText}" title="${mood.historyAltText}"/>
+          <span aria-hidden="true">#${mood.buildNumber}</span>
+        </a>
+      </j:forEach>
+    </div>
+  </j:if>
+  <j:if test="${it.hasMood() || !history.isEmpty()}">
+    <st:adjunct includes="org.jenkinsci.plugins.emotional_jenkins.EmotionalJenkinsAction.emotional"/>
+  </j:if>
 </j:jelly>

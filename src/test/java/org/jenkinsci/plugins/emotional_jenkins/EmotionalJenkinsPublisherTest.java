@@ -3,12 +3,15 @@ package org.jenkinsci.plugins.emotional_jenkins;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import hudson.model.Result;
 import hudson.tasks.Builder;
+import org.htmlunit.html.HtmlAnchor;
+import org.htmlunit.html.HtmlImage;
 import org.htmlunit.html.HtmlPage;
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
 import org.jenkinsci.plugins.workflow.job.WorkflowJob;
@@ -101,6 +104,47 @@ class EmotionalJenkinsPublisherTest {
             assertMarker(buildPage);
             HtmlPage jobPage = wc.getPage(build.getParent());
             assertMarker(jobPage);
+        }
+    }
+
+    @Test
+    void jobPageShowsRecentMoodHistory(JenkinsRule j) throws Exception {
+        FreeStyleProject job = j.createFreeStyleProject();
+        job.getPublishersList().add(new EmotionalJenkinsPublisher());
+        for (int i = 0; i < 4; i++) {
+            j.buildAndAssertSuccess(job);
+        }
+        job.getPublishersList().clear();
+        j.buildAndAssertSuccess(job);
+        job.getPublishersList().add(new EmotionalJenkinsPublisher());
+        job.getBuildersList().add(new FailureBuilder());
+        FreeStyleBuild failed = j.buildAndAssertStatus(Result.FAILURE, job);
+
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(job);
+            var history = page.querySelectorAll("#side-panel .emotional-jenkins-history a");
+            assertEquals(4, history.size());
+            int[] numbers = {6, 4, 3, 2};
+            for (int i = 0; i < numbers.length; i++) {
+                HtmlAnchor link = (HtmlAnchor) history.get(i);
+                HtmlImage image = link.querySelector("img");
+                assertTrue(link.getHrefAttribute().endsWith(job.getUrl() + numbers[i] + "/"));
+                String alt = "Build #" + numbers[i] + ": "
+                        + (i == 0 ? "Mr. Jenkins is angry (build failed)" : "Mr. Jenkins is happy (build successful)");
+                assertEquals(alt, image.getAltAttribute());
+                assertEquals(alt, image.getAttribute("title"));
+                assertEquals("#" + numbers[i], link.getTextContent().trim());
+            }
+            assertNull(wc.getPage(failed).querySelector(".emotional-jenkins-history"));
+            job.getPublishersList().clear();
+            job.getBuildersList().clear();
+            j.buildAndAssertSuccess(job);
+            page = wc.getPage(job);
+            assertNull(page.querySelector(".emotional-jenkins"));
+            assertEquals(
+                    3,
+                    page.querySelectorAll("#side-panel .emotional-jenkins-history a")
+                            .size());
         }
     }
 
