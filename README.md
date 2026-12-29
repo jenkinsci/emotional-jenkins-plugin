@@ -168,6 +168,11 @@ Only completed builds of the same job count towards a streak.
 | Third or later failure in a row  | Furious      | <img src="src/main/webapp/images/furious-jenkins.png" width="80" alt="Furious Mr. Jenkins"> |
 | Aborted / not built              | Disappointed | <img src="src/main/webapp/images/disappointed-jenkins.png" width="80" alt="Disappointed Mr. Jenkins"> |
 
+On Multibranch Pipelines and organization folders, Mr. Jenkins shows the worst mood among visible branches,
+using the latest build with a mood from each branch's 20 most recent builds.
+The priority is Furious, Angry, Worried, Disappointed, Nervous, Happy, then Relieved.
+Refresh the folder page to see changes.
+
 ## Screenshots
 
 These screenshots come from Declarative Pipelines that use `emotionalJenkins()` in `post { always { ... } }`.

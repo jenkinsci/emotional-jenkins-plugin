@@ -104,7 +104,7 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         return run == null ? getAltText() : Messages.Mood_History(getBuildNumber(), getAltText());
     }
 
-    private Mood currentMood() {
+    Mood currentMood() {
         if (run != null && run.isBuilding()) {
             return Mood.NERVOUS;
         }
