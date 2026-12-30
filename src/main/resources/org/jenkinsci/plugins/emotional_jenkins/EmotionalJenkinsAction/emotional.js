@@ -2,7 +2,15 @@
   function apply() {
     var marker = document.querySelector(".emotional-jenkins[data-image]");
     var panel = document.getElementById("side-panel");
-    if (!marker || !panel || panel.querySelector(".emotional-jenkins-figure")) {
+    var history = document.querySelector(".emotional-jenkins-history");
+    if (!panel || panel.querySelector(".emotional-jenkins-figure")) {
+      return;
+    }
+    if (!marker) {
+      if (history) {
+        panel.appendChild(history);
+        history.hidden = false;
+      }
       return;
     }
     var img = document.createElement("img");
@@ -33,6 +41,10 @@
 
     showMood(marker.dataset.altText, marker.dataset.image);
     panel.appendChild(img);
+    if (history) {
+      panel.appendChild(history);
+      history.hidden = false;
+    }
     if (marker.dataset.mood === "nervous") {
       setTimeout(pollMood, 3000);
     }

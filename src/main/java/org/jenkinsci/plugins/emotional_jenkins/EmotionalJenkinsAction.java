@@ -92,6 +92,18 @@ public final class EmotionalJenkinsAction implements RunAction2 {
         return currentMood().altText();
     }
 
+    public String getBuildUrl() {
+        return run == null ? null : run.getUrl();
+    }
+
+    public String getBuildNumber() {
+        return run == null ? null : Integer.toString(run.getNumber());
+    }
+
+    public String getHistoryAltText() {
+        return run == null ? getAltText() : Messages.Mood_History(getBuildNumber(), getAltText());
+    }
+
     Mood currentMood() {
         if (run != null && run.isBuilding()) {
             return Mood.NERVOUS;

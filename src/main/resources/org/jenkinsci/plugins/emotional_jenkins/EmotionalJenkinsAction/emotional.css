@@ -10,3 +10,25 @@
   margin: 1.5rem auto 0;
   pointer-events: none;
 }
+
+#side-panel .emotional-jenkins-history:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0.5rem auto 0;
+  width: min(80%, 220px);
+}
+
+#side-panel .emotional-jenkins-history a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+}
+
+#side-panel .emotional-jenkins-history img {
+  display: block;
+  height: auto;
+}
